@@ -1,4 +1,4 @@
-# US CAT-01 - Create Category
+# US CAT-01 - Create a category
 
 ## 1. Context
 

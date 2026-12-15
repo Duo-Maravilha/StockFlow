@@ -1,0 +1,161 @@
+@startuml SD Create Category
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US CAT-01 - Create Category
+
+autonumber
+
+actor "Authenticated Admin" as user <<Admin>>
+participant "Frontend (React)" as SPA <<WebApp>>
+participant "CategoryService" as categoryServiceF <<Frontend Service>>
+participant "CategoryDTO" as categoryDTOF <<"Frontend Interface>>
+participant "BackendRoute (Spring Boot)" as backendRoute <<Backend Route>>
+participant "BackendController" as backendController <<Backend Controller>>
+participant "CategoryService" as categoryServiceBackend <<Backend Service>>
+participant "ExceptionHandler" as exceptionHandler <<Exception>>
+participant "CategoryMapper" as categoryMapper <<Mapper>>
+participant "CategoryDTO" as categoryDTO <<DTO>>
+participant "CategoryRepository" as categoryRepository <<Repository>>
+participant "category:Category" as category <<Domain Entity>>
+database "PostgreSQL" as postgreSQL <<Database>>
+
+activate user
+
+user -> SPA : ask to create category
+activate SPA
+
+SPA --> user : ask for categoryData (name)
+
+deactivate SPA
+
+user -> SPA : input the categoryData
+
+activate SPA
+
+SPA --> user : shows all data and asks for confirmation
+
+deactivate SPA
+
+user -> SPA : confirms data
+
+activate SPA
+
+SPA -> categoryServiceF : createCategory(categoryData)
+
+activate categoryServiceF
+
+categoryServiceF -> categoryDTOF : createCategoryDTO(categoryData)
+activate categoryDTOF
+
+categoryDTOF --> categoryServiceF : categoryDTO
+
+deactivate categoryDTOF
+
+categoryServiceF -> backendRoute : POST /categories with categoryDTO
+
+activate backendRoute
+
+backendRoute -> backendController : createCategory(categoryDTO)
+
+activate backendController
+
+backendController -> categoryServiceBackend : createCategory(categoryDTO)
+activate categoryServiceBackend
+
+categoryServiceBackend -> categoryRepository : existsByName(categoryDTO.name)
+
+activate categoryRepository
+
+categoryRepository -> postgreSQL : find category by name
+postgreSQL --> categoryRepository : true/false
+
+categoryRepository --> categoryServiceBackend : true/false
+deactivate categoryRepository
+
+alt Category already exists
+    categoryServiceBackend -> categoryServiceBackend: throw CategoryAlreadyExistsException
+    categoryServiceBackend --> backendController: propagate exception
+
+    deactivate categoryServiceBackend
+    deactivate backendController
+
+    backendRoute -> exceptionHandler : Resolve exception
+    activate exceptionHandler
+
+    exceptionHandler--> backendRoute : HTTP 409 Conflict\nErrorResponse
+    deactivate exceptionHandler
+
+    backendRoute --> categoryServiceF : HTTP 409 Conflict\nErrorResponse
+
+    categoryServiceF --> SPA : ErrorResponse
+    deactivate categoryServiceF
+
+    SPA--> user : Display error message
+else
+    activate categoryServiceF
+    activate backendController
+    activate categoryServiceBackend
+    categoryServiceBackend -> categoryMapper: toDomain(categoryDTO)
+    activate categoryMapper
+
+    categoryMapper -> category** : new Category(categoryDTO.name)
+
+    activate category
+    category -> category: validate()
+    category -> category: status = true
+
+    category --> categoryMapper : category
+    deactivate category
+
+    categoryMapper --> categoryServiceBackend : category
+    deactivate categoryMapper
+
+    categoryServiceBackend -> categoryRepository : save(category)
+
+    activate categoryRepository
+
+    categoryRepository -> postgreSQL : save(category)
+    postgreSQL --> categoryRepository : category
+    categoryRepository --> categoryServiceBackend : category
+
+    deactivate categoryRepository
+
+    categoryServiceBackend -> categoryMapper : toDTO(category)
+
+    activate categoryMapper
+
+    categoryMapper -> categoryDTO** : new CategoryDTO(category)
+
+
+    categoryMapper --> categoryServiceBackend : categoryDTO
+
+    deactivate categoryMapper
+
+    categoryServiceBackend --> backendController : categoryDTO
+
+    deactivate categoryServiceBackend
+
+    backendController --> backendRoute : categoryDTO
+
+    deactivate backendController
+
+    backendRoute --> categoryServiceF : categoryDTO + HTTP 201 Created
+
+    deactivate backendRoute
+
+    categoryServiceF -> categoryDTOF : new CategoryDTO(categoryDTO.name, categoryDTO.status)
+
+    categoryServiceF --> SPA : categoryDTOF + HTTP 201 Created
+
+    deactivate categoryServiceF
+
+    SPA --> user : display operation success
+
+    deactivate SPA
+
+end
+
+
+@enduml

@@ -1,0 +1,235 @@
+# US CAT-01 - Create a category
+
+# API Contract
+
+## 1. Overview
+
+This endpoint allows an authenticated administrator to create a new product category.
+
+When a category is created, the Backend automatically assigns its initial status as `true` (active).
+
+The category name must be unique.
+
+## 2. Endpoint Definition
+
+| Property       | Value              |
+|----------------|--------------------|
+| HTTP Method    | `POST`             |
+| Endpoint       | `/api/categories`  |
+| Content-Type   | `application/json` |
+| Accept         | `application/json` |
+| Authentication | Required           |
+| Authorization  | `ADMIN`            |
+
+### Description
+
+Creates a new category in the StockFlow system.
+
+## 3. Request
+
+### Headers
+
+| Header          | Required | Description                |
+|-----------------|----------|----------------------------|
+| `Authorization` | Yes      | Authentication credentials |
+| `Content-Type`  | Yes      | `application/json`         |
+| `Accept`        | No       | `application/json`         |
+
+### Request Body
+
+**CreateCategoryRequest**
+
+| Field  | Type   | Required | Description   |
+|--------|--------|----------|---------------|
+| `name` | String | Yes      | Category name |
+
+### Example
+
+```json
+{
+  "name": "Electronics"
+}
+```
+
+### Validation Rules
+
+| Field  | Rule                             |
+|--------|----------------------------------|
+| `name` | Must not be null                 |
+| `name` | Must not be empty                |
+| `name` | Must not contain only whitespace |
+| `name` | Must be unique                   |
+
+**Important:** The `status` and `id` fields must not be provided by the client. They are managed by the Backend.
+
+## 4. Success Response
+
+### HTTP 201 - Created
+
+Returned when the category is successfully created.
+
+**CategoryResponse**
+
+| Field    | Type    | Description                |
+|----------|---------|----------------------------|
+| `id`     | UUID    | Unique category identifier |
+| `name`   | String  | Category name              |
+| `status` | Boolean | Category active status     |
+
+### Example
+
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "name": "Electronics",
+  "status": true
+}
+```
+
+### Backend Behaviour
+
+1. Receives the creation request.
+2. Validates the request data.
+3. Checks whether a category with the same name already exists.
+4. Creates a new Category domain entity.
+5. Assigns `status = true`.
+6. Persists the category in PostgreSQL.
+7. Converts the domain entity into a CategoryResponse.
+8. Returns HTTP `201 Created`.
+
+## 5. Error Responses
+
+### HTTP 400 - Bad Request
+
+Returned when the request contains invalid data.
+
+Example:
+
+```json
+{
+  "message": "Category name must not be blank."
+}
+```
+
+### HTTP 401 - Unauthorized
+
+Returned when the user is not authenticated.
+
+Example:
+
+```json
+{
+  "message": "Authentication is required."
+}
+```
+
+### HTTP 403 - Forbidden
+
+Returned when the authenticated user does not have the ADMIN role.
+
+Example:
+
+```json
+{
+  "message": "You do not have permission to create categories."
+}
+```
+
+### HTTP 409 - Conflict
+
+Returned when a category with the same name already exists.
+
+Example:
+
+```json
+{
+  "message": "Category already exists: Electronics"
+}
+```
+
+### HTTP 500 - Internal Server Error
+
+Returned when an unexpected server error occurs.
+
+Example:
+
+```json
+{
+  "message": "An unexpected error occurred."
+}
+```
+
+## 6. HTTP Status Codes Summary
+
+| Status Code                 | Description                   |
+|-----------------------------|-------------------------------|
+| `201 Created`               | Category successfully created |
+| `400 Bad Request`           | Invalid request data          |
+| `401 Unauthorized`          | User not authenticated        |
+| `403 Forbidden`             | Insufficient permissions      |
+| `409 Conflict`              | Category already exists       |
+| `500 Internal Server Error` | Unexpected server error       |
+
+## 7. Data Models
+
+### CreateCategoryRequest
+
+```typescript
+export interface CreateCategoryRequest {
+    name: string;
+}
+```
+
+### CategoryResponse
+
+```typescript
+export interface CategoryResponse {
+    id: string;
+    name: string;
+    status: boolean;
+}
+```
+
+### ErrorResponse
+
+```typescript
+export interface ErrorResponse {
+    message: string;
+}
+```
+
+## 8. Business Rules
+
+| ID        | Rule                                                     |
+|-----------|----------------------------------------------------------|
+| BR-CAT-01 | Only authenticated administrators can create categories. |
+| BR-CAT-02 | Category name is mandatory.                              |
+| BR-CAT-03 | Category names must be unique.                           |
+| BR-CAT-04 | Newly created categories must have `status = true`.      |
+| BR-CAT-05 | Category ID must be generated by the Backend.            |
+
+## 9. Database Constraints
+
+The Category table must enforce the following constraints:
+
+| Field    | Constraint             |
+|----------|------------------------|
+| `id`     | Primary Key            |
+| `name`   | NOT NULL, UNIQUE       |
+| `status` | NOT NULL, DEFAULT TRUE |
+
+The unique constraint must also protect against duplicate categories created by simultaneous requests.
+
+## 10. Sequence Diagram Reference
+
+**Related diagram:** `SD_Create_Category`
+
+The API contract must remain consistent with the interactions documented in the Sequence Diagram.
+
+| SD Scenario                   | Expected HTTP Response |
+|-------------------------------|------------------------|
+| Category successfully created | `201 Created`          |
+| Category already exists       | `409 Conflict`         |
+| Invalid category name         | `400 Bad Request`      |
+| User not authenticated        | `401 Unauthorized`     |
+| User without ADMIN role       | `403 Forbidden`        |

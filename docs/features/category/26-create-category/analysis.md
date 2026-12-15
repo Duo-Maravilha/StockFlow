@@ -1,4 +1,4 @@
-# US CAT-01 - Create a category.
+# US CAT-01 - Create a category
 
 ## 2. Analysis
 
