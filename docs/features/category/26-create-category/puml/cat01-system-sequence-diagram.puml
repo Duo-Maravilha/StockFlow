@@ -1,0 +1,36 @@
+@startuml SSD Create Category
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US CAT-01 - Create Category
+
+autonumber
+
+actor "Authenticated Admin" as user <<Admin>>
+
+activate user
+
+user -> SPA : ask to create category
+activate SPA
+
+SPA --> user : ask for categoryData (name)
+
+deactivate SPA
+
+user -> SPA : input the categoryData
+
+activate SPA
+
+SPA --> user : shows all data and asks for confirmation
+
+deactivate SPA
+
+user -> SPA : confirms data
+
+activate SPA
+
+SPA --> user : display operation success
+
+deactivate SPA
+@enduml

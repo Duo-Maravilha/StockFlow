@@ -19,3 +19,22 @@ This document contains documentation about US CAT-01.
 ### 2.3. Found out Dependencies
 
 n/a
+
+### 2.4. Input and Output Data
+
+**Input Data:**
+
+* Typed data:
+    * a Name
+
+**Output Data:**
+
+* (In)Success of the operation
+
+### 2.5. System Sequence Diagram (SSD)
+
+![System Sequence Diagram - CAT-01](img/cat01-system-sequence-diagram.svg)
+
+### 2.6 Other Relevant Remarks
+
+* n/a

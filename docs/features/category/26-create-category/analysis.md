@@ -4,7 +4,7 @@
 
 ### 2.1. Relevant Domain Model Excerpt
 
-![Domain Model](img/analysis-domain-model.svg)
+![Domain Model](img/cat01-analysis-domain-model.svg)
 
 ### 2.2. Other Remarks
 
