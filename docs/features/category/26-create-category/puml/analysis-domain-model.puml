@@ -1,0 +1,20 @@
+@startuml
+top to bottom direction
+
+skinparam titleFontSize 25
+title <u>Domain Model [DDD]]</u>
+
+hide methods
+skinparam classAttributeIconSize 0
+
+package "<<aggregate>> Category"{
+
+    entity Category <<entity>> <<root>>
+    class Category_Name <<(V, #FF8B40) value object>>
+    class Category_Status <<(V, #FF8B40) value object>>
+
+    Category --> Category_Name
+    Category --> Category_Status
+}
+
+@enduml
