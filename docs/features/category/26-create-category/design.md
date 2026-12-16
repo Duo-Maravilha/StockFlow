@@ -35,4 +35,4 @@ n/a
 
 ## 3.3. Class Diagram (CD)
 
-![Class Diagram](img/cat01-class-diagram.svg)
+![Class Diagram](../img/cat01-c4-view-4.svg)

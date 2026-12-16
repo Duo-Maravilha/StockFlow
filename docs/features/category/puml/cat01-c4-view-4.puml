@@ -1,0 +1,75 @@
+@startuml
+title C4 View - 4: Container Diagram for Category Management
+
+skinparam classAttributeIconSize 0
+
+package "Controller" {
+    class CategoryController <<Controller>> {
+        +createCategory(categoryDTO: CategoryDTO): <CategoryDTO>
+    }
+}
+
+package "Service" {
+    class CategoryService <<Service>> {
+        +createCategory(categoryDTO: CategoryDTO): <CategoryDTO>
+    }
+}
+
+package "Repository" {
+    class CategoryRepository <<Repository>> {
+        +save(category: Category): <Category>
+        +existsByName(name: String): boolean
+    }
+}
+
+package "Mapper" {
+    class CategoryMapper <<Mapper>> {
+        +toDomain(categoryDTO: CategoryDTO): <Category>
+        +toDTO(category: Category): <CategoryDTO>
+    }
+}
+
+package "Domain" {
+    class Category <<Entity>> {
+        -id: Long
+        -name: String
+        -status: boolean
+        -createdAt: LocalDateTime
+    }
+}
+
+package "DTO" {
+    class CategoryDTO <<DTO>> {
+        -name: String
+        -status: boolean
+    }
+
+    class CategoryResponseDTO <<DTO>> {
+        -id: Long
+        -name: String
+        -status: boolean
+        -createdAt: LocalDateTime
+    }
+}
+
+package "Exception" {
+    class ExceptionHandler <<Exception>> {
+        +categoryAlreadyExistsException(message: String)
+    }
+}
+
+CategoryController --> CategoryService : uses
+CategoryController --> CategoryDTO : uses
+
+CategoryMapper --> Category : maps
+CategoryMapper --> CategoryDTO : maps
+CategoryMapper --> CategoryResponseDTO : maps
+
+CategoryRepository --> Category : manages
+
+CategoryService --> CategoryResponseDTO : uses
+CategoryService --> CategoryRepository : uses
+CategoryService --> CategoryMapper : uses
+CategoryService --> ExceptionHandler : handles exceptions
+
+@enduml
